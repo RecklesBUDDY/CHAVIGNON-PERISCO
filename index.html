@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://generativelanguage.googleapis.com;" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Périscolaire de CHAVIGNON — Ateliers & Activités</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --accent-green: #10b981;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb 60%, #3b82f6);
+      color: #fff;
+      padding: 20px 16px 24px;
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.25);
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.55rem; }
+    .brand p { margin: 4px 0 0; font-size: 0.92rem; opacity: 0.92; }
+    .date-badge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .controls-bar {
+      margin-top: -12px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 18px;
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      border: 1px solid var(--border);
+    }
+    .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    label { font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+    select, input[type="text"] {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.92rem; background: #fff; color: var(--text);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 10px 18px; border-radius: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .panel {
+      display: none; background: var(--card); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 22px; border: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .panel.active { display: block; }
+    .panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .panel-header h2 { margin: 0; font-size: 1.25rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #1e293b; }
+    .btn-green { background: var(--accent-green); color: #fff; }
+    .btn-outline { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .canvas-wrap {
+      display: flex; justify-content: center; align-items: center;
+      background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px; padding: 14px; margin-top: 14px; overflow: auto;
+    }
+    canvas { max-width: 100%; height: auto; background: #fff; border-radius: 8px; }
+    .ws-layout { display: grid; grid-template-columns: 1fr 240px; gap: 18px; margin-top: 14px; }
+    @media (max-width: 768px) { .ws-layout { grid-template-columns: 1fr; } }
+    .ws-grid { display: inline-grid; gap: 4px; background: #f1f5f9; padding: 12px; border-radius: 12px; user-select: none; }
+    .ws-cell {
+      width: 34px; height: 34px; background: #fff; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; border: 1px solid #e2e8f0;
+    }
+    .ws-cell.selected { background: #bfdbfe; border-color: #2563eb; }
+    .ws-cell.found { background: #bbf7d0; border-color: #16a34a; color: #166534; }
+    .ws-words { background: #f8fafc; border-radius: 12px; padding: 14px; border: 1px solid var(--border); }
+    .ws-words ul { list-style: none; padding: 0; margin: 10px 0 0; }
+    .ws-words li { padding: 5px 8px; border-radius: 8px; font-weight: 600; margin-bottom: 4px; }
+    .ws-words li.found { text-decoration: line-through; color: #15803d; background: #dcfce7; }
+    .activity-card { background: #f8fafc; border-radius: 14px; padding: 18px; border: 1px solid var(--border); margin-top: 14px; }
+    .activity-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { background: #e0e7ff; color: #1e40af; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .history-list { display: grid; gap: 10px; margin-top: 12px; }
+    .history-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; flex-wrap: wrap;
+    }
+    .security-note {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      padding: 12px 14px; border-radius: 12px; font-size: 0.86rem; margin-top: 12px;
+    }
+    footer { text-align: center; padding: 20px 16px 32px; color: var(--muted); font-size: 0.85rem; }
+    @media print {
+      header, .controls-bar, .tabs, .btn-row, .no-print, footer { display: none !important; }
+      .panel { display: none !important; box-shadow: none; border: none; padding: 0; }
+      .panel.active { display: block !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <h1>🎨 Périscolaire de CHAVIGNON</h1>
+          <p>Coloriages personnalisés, mots mêlés & activités quotidiennes (PS au CM2)</p>
+        </div>
+        <div class="date-badge" id="todayDate">—</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls-bar no-print">
+      <div class="control-group">
+        <label for="levelSelect">Niveau :</label>
+        <select id="levelSelect">
+          <option value="maternelle">PS / MS / GS (Maternelle)</option>
+          <option value="cycle2" selected>CP / CE1</option>
+          <option value="cycle3">CE2 / CM1 / CM2</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="diffSelect">Difficulté :</label>
+        <select id="diffSelect">
+          <option value="facile">Facile</option>
+          <option value="moyen" selected>Moyen</option>
+          <option value="difficile">Difficile</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <span style="font-size:0.84rem;color:#059669;font-weight:600;">🔒 Stockage 100 % local & sécurisé</span>
+      </div>
+    </section>
+
+    <nav class="tabs no-print">
+      <button class="tab-btn active" data-tab="coloring">🖍️ Coloriages</button>
+      <button class="tab-btn" data-tab="wordsearch">🔤 Mots Mêlés</button>
+      <button class="tab-btn" data-tab="activity">🎲 Activité du Jour</button>
+      <button class="tab-btn" data-tab="history">🕘 Historique</button>
+    </nav>
+
+    <section id="tab-coloring" class="panel active">
+      <div class="panel-header">
+        <h2>Coloriages « Périscolaire de CHAVIGNON »</h2>
+        <div class="btn-row">
+          <button class="btn btn-accent" id="refreshColoring">🔄 Rafraîchir</button>
+          <button class="btn btn-primary" id="downloadColoring">⬇️ Télécharger PNG</button>
+          <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer</button>
+          <button class="btn btn-green" id="shareColoringMail">✉️ Mail</button>
+          <button class="btn btn-outline" id="shareColoringSms">💬 SMS</button>
+        </div>
+      </div>
+      <div class="control-group no-print">
+        <label for="themeSelect">Thème :</label>
+        <select id="themeSelect">
+          <option value="noel">🎄 Noël</option>
+          <option value="paques">🐰 Pâques</option>
+          <option value="halloween">🎃 Halloween</option>
+          <option value="automne">🍂 Automne</option>
+          <option value="printemps">🌸 Printemps</option>
+          <option value="ete">☀️ Été</option>
+          <option value="animaux">🦁 Animaux</option>
+          <option value="espace">🚀 Espace</option>
+          <option value="mandala">✨ Mandala</option>
+        </select>
+        <input type="text" id="customPrompt" placeholder="Ou un sujet libre (ex: château, dinosaure)..." />
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="coloringCanvas" width="800" height="560"></canvas>
+      </div>
+    </section>
+
+    <section id="tab-wordsearch" class="panel">
+      <div class="panel-header">
+        <h2>Mots Mêlés Interactifs</h2>
+        <div class="btn-row">
+          <button class="btn btn-accent" id="refreshWS">🔄 Rafraîchir</button>
+          <button class="btn btn-outline" id="solveWS">👁️ Voir solution</button>
+          <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer</button>
+          <button class="btn btn-green" id="shareWSMail">✉️ Mail</button>
+          <button class="btn btn-outline" id="shareWSSms">💬 SMS</button>
+        </div>
+      </div>
+      <div class="control-group no-print">
+        <label for="wsTheme">Thème :</label>
+        <select id="wsTheme">
+          <option value="noel">🎄 Noël</option>
+          <option value="paques">🐰 Pâques</option>
+          <option value="ecole">🎒 École & Périscolaire</option>
+          <option value="animaux">🦊 Animaux</option>
+          <option value="nature">🌳 Nature & Saisons</option>
+        </select>
+      </div>
+      <div class="ws-layout">
+        <div id="wsGrid" class="ws-grid"></div>
+        <div class="ws-words">
+          <strong>Mots à trouver :</strong>
+          <ul id="wsWordList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-activity" class="panel">
+      <div class="panel-header">
+        <h2>Jeu Collectif / Activité Manuelle du Jour</h2>
+        <div class="btn-row">
+          <button class="btn btn-accent" id="refreshActivity">🔄 Rafraîchir</button>
+          <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer</button>
+          <button class="btn btn-green" id="shareActMail">✉️ Mail</button>
+          <button class="btn btn-outline" id="shareActSms">💬 SMS</button>
+        </div>
+      </div>
+      <div class="control-group no-print">
+        <label for="actType">Type :</label>
+        <select id="actType">
+          <option value="tous">Tous (Jeu ou Manuel)</option>
+          <option value="jeu">🏃 Jeu collectif</option>
+          <option value="manuel">✂️ Activité manuelle</option>
+        </select>
+      </div>
+      <div id="activityBox" class="activity-card"></div>
+    </section>
+
+    <section id="tab-history" class="panel">
+      <div class="panel-header">
+        <h2>Historique Local (cet appareil uniquement)</h2>
+        <button class="btn btn-danger" id="clearHistory">🗑️ Vider l'historique</button>
+      </div>
+      <div class="security-note">
+        🛡️ <strong>Confidentialité & Sécurité :</strong> Toutes vos créations sont enregistrées uniquement dans la mémoire locale de votre navigateur (<code>localStorage</code>).
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer>Application officielle du Périscolaire de CHAVIGNON.</footer>
+
+  <script>
+    const today = new Date();
+    const dateStr = today.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('todayDate').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'history') renderHistory();
+      });
+    });
+
+    const HIST_KEY = 'chavignon_periscolaire_history_v1';
+    function loadHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; } }
+    function saveHistory(type, title, details) {
+      const items = loadHistory();
+      items.unshift({ id: Date.now(), date: new Date().toLocaleString('fr-FR'), type, title, details });
+      localStorage.setItem(HIST_KEY, JSON.stringify(items.slice(0, 40)));
+    }
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const items = loadHistory();
+      list.innerHTML = items.length ? items.map(it => `
+        <div class="history-item">
+          <div><strong>${it.type} — ${it.title}</strong><br /><small style="color:#64748b;">${it.date} • ${it.details}</small></div>
+        </div>
+      `).join('') : '<p style="color:#64748b;">Aucun élément enregistré pour le moment.</p>';
+    }
+    document.getElementById('clearHistory').addEventListener('click', () => {
+      if (confirm('Vider tout l\'historique local ?')) { localStorage.removeItem(HIST_KEY); renderHistory(); }
+    });
+
+    function shareMail(subject, body) { window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; }
+    function shareSms(body) { window.location.href = `sms:?body=${encodeURIComponent(body)}`; }
+
+    const canvas = document.getElementById('coloringCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentColoringTitle = 'Noël';
+
+    function drawStar(cx, cy, spikes, outerR, innerR) {
+      let rot = Math.PI / 2 * 3, x = cx, y = cy, step = Math.PI / spikes;
+      ctx.beginPath(); ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerR; y = cy + Math.sin(rot) * outerR; ctx.lineTo(x, y); rot += step;
+        x = cx + Math.cos(rot) * innerR; y = cy + Math.sin(rot) * innerR; ctx.lineTo(x, y); rot += step;
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+
+    function generateColoring() {
+      const theme = document.getElementById('themeSelect').value;
+      const custom = document.getElementById('customPrompt').value.trim();
+      const level = document.getElementById('levelSelect').value;
+      const diff = document.getElementById('diffSelect').value;
+      currentColoringTitle = custom || document.getElementById('themeSelect').options[document.getElementById('themeSelect').selectedIndex].text.replace(/^[^\s]+\s/, '');
+
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 4; ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(22, 22, canvas.width - 44, 62);
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, 84); ctx.lineTo(canvas.width - 18, 84); ctx.stroke();
+      ctx.fillStyle = '#000000'; ctx.font = 'bold 28px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Périscolaire de CHAVIGNON', canvas.width / 2, 62);
+
+      ctx.strokeStyle = '#000000'; ctx.lineWidth = level === 'maternelle' ? 4 : (diff === 'difficile' ? 2 : 3);
+      const cx = canvas.width / 2, cy = 315;
+      if (theme === 'noel' && !custom) {
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath(); ctx.moveTo(cx, 150 + i * 75); ctx.lineTo(cx - 80 - i * 35, 250 + i * 75); ctx.lineTo(cx + 80 + i * 35, 250 + i * 75); ctx.closePath(); ctx.stroke();
+        }
+        ctx.strokeRect(cx - 22, 400, 44, 55); drawStar(cx, 130, 5, 26, 12);
+      } else if (theme === 'paques' && !custom) {
+        ctx.beginPath(); ctx.ellipse(cx, cy, 120, 155, 0, 0, Math.PI * 2); ctx.stroke();
+        for (let s = 1; s < 5; s++) {
+          const y = 175 + s * 56;
+          ctx.beginPath(); ctx.moveTo(cx - 105, y);
+          for (let x = cx - 90; x <= cx + 105; x += 25) ctx.lineTo(x, y + ((x + s) % 2 === 0 ? -12 : 12));
+          ctx.stroke();
+        }
+      } else {
+        const petals = diff === 'difficile' ? 20 : (diff === 'moyen' ? 12 : 8);
+        for (let r = 40; r <= 170; r += 42) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
+        for (let i = 0; i < petals; i++) {
+          const a = (i / petals) * Math.PI * 2;
+          ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * 105, cy + Math.sin(a) * 105, 55, 22, a, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      ctx.font = 'italic 16px system-ui, sans-serif'; ctx.fillStyle = '#374151';
+      ctx.fillText(`Thème : ${currentColoringTitle} • Prénom : _____________________ • Date : ${new Date().toLocaleDateString('fr-FR')}`, canvas.width / 2, canvas.height - 32);
+      saveHistory('Coloriage', currentColoringTitle, `${level} / ${diff}`);
+    }
+    document.getElementById('refreshColoring').addEventListener('click', generateColoring);
+    document.getElementById('themeSelect').addEventListener('change', generateColoring);
+    document.getElementById('downloadColoring').addEventListener('click', () => {
+      const a = document.createElement('a'); a.download = `coloriage-chavignon-${Date.now()}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+    });
+    document.getElementById('shareColoringMail').addEventListener('click', () => shareMail('Coloriage Périscolaire de CHAVIGNON', `Coloriage : ${currentColoringTitle}`));
+    document.getElementById('shareColoringSms').addEventListener('click', () => shareSms(`Périscolaire de CHAVIGNON : coloriage "${currentColoringTitle}"`));
+
+    const WS_BANKS = {
+      noel: ['SAPIN', 'NOEL', 'LUTIN', 'NEIGE', 'CADEAU', 'ETOILE', 'RENNE'],
+      paques: ['OEUF', 'LAPIN', 'CLOCHE', 'POULE', 'PANIER', 'JARDIN'],
+      ecole: ['CAHIER', 'CRAYON', 'GOMME', 'TABLEAU', 'CARTABLE', 'LIVRE'],
+      animaux: ['LION', 'TIGRE', 'LAPIN', 'CHAT', 'CHIEN', 'RENARD'],
+      nature: ['ARBRE', 'FLEUR', 'SOLEIL', 'NUAGE', 'PLUIE', 'FORET']
+    };
+    let wsSolutionCells = new Set(), wsSelected = [], wsFoundWords = new Set(), wsCurrentWords = [], wsSize = 10, wsGridData = [];
+
+    function generateWS() {
+      const theme = document.getElementById('wsTheme').value;
+      const diff = document.getElementById('diffSelect').value;
+      const level = document.getElementById('levelSelect').value;
+      wsSize = level === 'maternelle' ? 8 : (diff === 'difficile' ? 12 : 10);
+      wsCurrentWords = [...WS_BANKS[theme]].filter(w => w.length <= wsSize).slice(0, 6);
+      wsFoundWords = new Set(); wsSolutionCells = new Set(); wsSelected = [];
+      wsGridData = Array.from({ length: wsSize }, () => Array(wsSize).fill(''));
+      const dirs = diff === 'facile' ? [[0, 1], [1, 0]] : [[0, 1], [1, 0], [1, 1]];
+      wsCurrentWords.forEach(word => {
+        for (let attempt = 0; attempt < 60; attempt++) {
+          const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+          const r = Math.floor(Math.random() * wsSize), c = Math.floor(Math.random() * wsSize);
+          if (r + dr * (word.length - 1) >= wsSize || c + dc * (word.length - 1) >= wsSize) continue;
+          let ok = true;
+          for (let i = 0; i < word.length; i++) {
+            const cell = wsGridData[r + dr * i][c + dc * i];
+            if (cell && cell !== word[i]) { ok = false; break; }
+          }
+          if (ok) {
+            for (let i = 0; i < word.length; i++) {
+              wsGridData[r + dr * i][c + dc * i] = word[i];
+              wsSolutionCells.add(`${r + dr * i}-${c + dc * i}`);
+            }
+            break;
+          }
+        }
+      });
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for (let r = 0; r < wsSize; r++) for (let c = 0; c < wsSize; c++) if (!wsGridData[r][c]) wsGridData[r][c] = letters[Math.floor(Math.random() * letters.length)];
+      renderWS();
+      saveHistory('Mots Mêlés', theme.toUpperCase(), `${wsCurrentWords.length} mots`);
+    }
+    function renderWS() {
+      const gridEl = document.getElementById('wsGrid');
+      gridEl.style.gridTemplateColumns = `repeat(${wsSize}, 34px)`;
+      gridEl.innerHTML = '';
+      for (let r = 0; r < wsSize; r++) for (let c = 0; c < wsSize; c++) {
+        const div = document.createElement('div');
+        div.className = 'ws-cell'; div.textContent = wsGridData[r][c]; div.dataset.r = r; div.dataset.c = c;
+        div.addEventListener('click', () => {
+          div.classList.toggle('selected');
+          const key = `${r}-${c}`, idx = wsSelected.findIndex(s => s.key === key);
+          if (idx >= 0) wsSelected.splice(idx, 1); else wsSelected.push({ key, ch: wsGridData[r][c] });
+          const word = wsSelected.map(s => s.ch).join(''), rev = word.split('').reverse().join('');
+          const hit = wsCurrentWords.find(w => !wsFoundWords.has(w) && (w === word || w === rev));
+          if (hit) {
+            wsFoundWords.add(hit);
+            wsSelected.forEach(s => {
+              const el = gridEl.querySelector(`[data-r="${s.key.split('-')[0]}"][data-c="${s.key.split('-')[1]}"]`);
+              if (el) { el.classList.remove('selected'); el.classList.add('found'); }
+            });
+            wsSelected = []; renderWordList();
+          }
+        });
+        gridEl.appendChild(div);
+      }
+      renderWordList();
+    }
+    function renderWordList() {
+      document.getElementById('wsWordList').innerHTML = wsCurrentWords.map(w => `<li class="${wsFoundWords.has(w) ? 'found' : ''}">${w}</li>`).join('');
+    }
+    document.getElementById('refreshWS').addEventListener('click', generateWS);
+    document.getElementById('wsTheme').addEventListener('change', generateWS);
+    document.getElementById('solveWS').addEventListener('click', () => {
+      document.querySelectorAll('#wsGrid .ws-cell').forEach(el => { if (wsSolutionCells.has(`${el.dataset.r}-${el.dataset.c}`)) el.classList.add('found'); });
+    });
+    document.getElementById('shareWSMail').addEventListener('click', () => shareMail('Mots Mêlés CHAVIGNON', `Mots : ${wsCurrentWords.join(', ')}`));
+    document.getElementById('shareWSSms').addEventListener('click', () => shareSms(`Mots mêlés CHAVIGNON : ${wsCurrentWords.join(', ')}`));
+
+    const ACTIVITIES = [
+      { type: 'jeu', title: '1, 2, 3 Soleil des Animaux', duration: '20 min', material: 'Aucun matériel', desc: 'Les enfants avancent en imitant l’animal choisi par l’animateur.' },
+      { type: 'jeu', title: 'La Balle Assise Coopérative', duration: '25 min', material: '1 ballon mousse', desc: 'Un joueur assis est libéré par un check d’un camarade.' },
+      { type: 'manuel', title: 'Marque-page Monstre Rigolo', duration: '30 min', material: 'Papier cartonné, feutres', desc: 'Pliage origami simple transformé en petit monstre.' },
+      { type: 'manuel', title: 'Guirlande de Saisons', duration: '35 min', material: 'Feuilles, ficelle, colle', desc: 'Création collective d’une guirlande pour le périscolaire.' }
+    ];
+    let currentActivity = ACTIVITIES[0];
+    function generateActivity() {
+      const typeFilter = document.getElementById('actType').value;
+      const pool = ACTIVITIES.filter(a => typeFilter === 'tous' || a.type === typeFilter);
+      currentActivity = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('activityBox').innerHTML = `
+        <div class="activity-meta">
+          <span class="badge">${currentActivity.type === 'jeu' ? '🏃 Jeu collectif' : '✂️ Activité manuelle'}</span>
+          <span class="badge">⏱️ ${currentActivity.duration}</span>
+        </div>
+        <h3 style="margin:0 0 8px;">${currentActivity.title}</h3>
+        <p><strong>Matériel :</strong> ${currentActivity.material}</p>
+        <p>${currentActivity.desc}</p>
+      `;
+      saveHistory('Activité', currentActivity.title, currentActivity.duration);
+    }
+    document.getElementById('refreshActivity').addEventListener('click', generateActivity);
+    document.getElementById('actType').addEventListener('change', generateActivity);
+    document.getElementById('shareActMail').addEventListener('click', () => shareMail(`Activité : ${currentActivity.title}`, currentActivity.desc));
+    document.getElementById('shareActSms').addEventListener('click', () => shareSms(`Périscolaire CHAVIGNON : ${currentActivity.title}`));
+
+    generateColoring(); generateWS(); generateActivity();
+  </script>
+</body>
+</html>
