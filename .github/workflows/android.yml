@@ -1,0 +1,66 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "index.html"
+      - ".github/workflows/android.yml"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare web bundle for Capacitor
+        run: |
+          mkdir -p android-app/www
+          cp index.html android-app/www/index.html
+          cat << 'EOF' > android-app/package.json
+          {
+            "name": "periscolaire-chavignon",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+          cat << 'EOF' > android-app/capacitor.config.json
+          {
+            "appId": "fr.chavignon.periscolaire",
+            "appName": "Periscolaire Chavignon",
+            "webDir": "www"
+          }
+          EOF
+
+      - name: Install Capacitor & create Android project
+        working-directory: android-app
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android
+          npx cap copy android
+
+      - name: Build debug APK
+        working-directory: android-app/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: periscolaire-chavignon-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
